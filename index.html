@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מזכירות כדורמים</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b1524;--bg2:#152035;--bg3:#1c2d47;
+  --blue:#2979ff;--blue-l:#5393ff;--cyan:#00e5ff;
+  --green:#00e676;--red:#ff1744;--orange:#ff6d00;
+  --text:#e3eaf5;--text2:#8faabf;--border:#263a52;
+}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;font-size:15px}
+
+/* HEADER */
+.app-header{background:linear-gradient(90deg,#0b1524,#152035);padding:14px 20px;border-bottom:2px solid var(--blue);display:flex;align-items:center;gap:12px}
+.app-title{font-size:1.3rem;font-weight:700;color:var(--cyan);letter-spacing:1px}
+.app-sub{font-size:0.8rem;color:var(--text2);margin-top:2px}
+
+/* STEPS BAR */
+.steps-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:7px}
+.step-circle{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;border:2px solid var(--border);background:var(--bg3);color:var(--text2);transition:all .25s;flex-shrink:0}
+.step.active .step-circle{border-color:var(--blue);background:var(--blue);color:#fff}
+.step.done .step-circle{border-color:var(--green);background:var(--green);color:var(--bg)}
+.step-text{font-size:0.78rem;color:var(--text2)}
+.step.active .step-text{color:var(--blue);font-weight:600}
+.step.done .step-text{color:var(--green)}
+.step-line{width:28px;height:2px;background:var(--border);flex-shrink:0;transition:background .25s}
+.step-line.done{background:var(--green)}
+
+/* LAYOUT */
+.page{display:none}.page.active{display:block}
+.container{max-width:880px;margin:0 auto;padding:24px 16px}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:18px}
+.card-title{font-size:1rem;font-weight:700;color:var(--cyan);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.span2{grid-column:1/-1}
+label{font-size:0.82rem;color:var(--text2);font-weight:500}
+input[type=text],input[type=date],input[type=time],select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:0.92rem;font-family:inherit;transition:border-color .2s;direction:rtl;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(41,121,255,.15)}
+select option{background:var(--bg3)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 20px;border-radius:8px;border:none;cursor:pointer;font-size:0.92rem;font-family:inherit;font-weight:600;transition:all .18s;line-height:1.4}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--blue-l);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--blue);color:var(--text)}
+.btn-success{background:var(--green);color:var(--bg)}
+.btn-success:hover:not(:disabled){filter:brightness(1.1)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover:not(:disabled){filter:brightness(1.1)}
+.btn-sm{padding:5px 12px;font-size:0.82rem}
+.btn-lg{padding:12px 28px;font-size:1rem}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+
+/* PLAYERS STEP */
+.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.team-section{background:var(--bg3);border-radius:10px;padding:16px;border:1px solid var(--border)}
+.team-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.team-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.players-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.player-row{display:flex;align-items:center;gap:7px}
+.p-idx{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;color:#fff}
+.p-num{width:58px!important;text-align:center}
+.p-name{flex:1!important}
+.btn-rm{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:0.85rem;transition:all .15s;flex-shrink:0;font-family:inherit}
+.btn-rm:hover{border-color:var(--red);color:var(--red)}
+
+/* GAME BOARD */
+.scoreboard{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:14px;padding:22px 16px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:relative}
+.period-badge{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-size:.76rem;color:var(--text2);white-space:nowrap}
+.team-side{flex:1;text-align:center}
+.tsname{font-size:.85rem;color:var(--text2);margin-bottom:6px;font-weight:600}
+.tscore{font-size:4.5rem;font-weight:900;line-height:1}
+.score-sep{font-size:3rem;color:var(--text2);padding:0 10px}
+
+.timer-wrap{text-align:center;margin-bottom:14px}
+.timer-val{font-size:5rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cyan);letter-spacing:4px;line-height:1;text-shadow:0 0 20px rgba(0,229,255,.25);transition:color .3s}
+.timer-val.warn{color:var(--orange);text-shadow:0 0 20px rgba(255,109,0,.3)}
+.timer-val.danger{color:var(--red);animation:blink .6s infinite alternate;text-shadow:0 0 20px rgba(255,23,68,.4)}
+@keyframes blink{from{opacity:1}to{opacity:.45}}
+
+.timer-controls{display:flex;justify-content:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+
+.events-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.ev-panel{background:var(--bg3);border-radius:10px;padding:14px;border:1px solid var(--border)}
+.ev-panel-title{font-size:.8rem;color:var(--text2);text-align:center;margin-bottom:12px;font-weight:600}
+.ev-btn-group{display:flex;flex-direction:column;gap:8px}
+.evbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 12px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:700;transition:all .18s;color:#fff}
+.evbtn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.evbtn-goal{background:linear-gradient(135deg,#00c853,#1b5e20)}
+.evbtn-excl{background:linear-gradient(135deg,#ff6d00,#bf360c)}
+.evbtn-foul{background:linear-gradient(135deg,#d50000,#7f0000)}
+
+.log-header{font-size:.82rem;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.log-list{background:var(--bg3);border:1px solid var(--border);border-radius:10px;max-height:220px;overflow-y:auto}
+.log-empty{text-align:center;padding:20px;color:var(--text2);font-size:.85rem}
+.log-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:.85rem}
+.log-item:last-child{border-bottom:none}
+.log-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--cyan);min-width:42px;flex-shrink:0}
+.log-per{background:rgba(41,121,255,.15);color:var(--blue-l);border-radius:4px;padding:1px 6px;font-size:.72rem;flex-shrink:0}
+.log-badge{padding:2px 7px;border-radius:10px;font-size:.73rem;font-weight:700;white-space:nowrap;flex-shrink:0}
+.lb-goal{background:rgba(0,200,83,.2);color:#69f0ae}
+.lb-excl{background:rgba(255,109,0,.2);color:#ffcc80}
+.lb-foul{background:rgba(213,0,0,.2);color:#ff8a80}
+.log-desc{color:var(--text);flex:1}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(6px)}
+.modal-overlay.hidden{display:none!important}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:min(440px,95vw);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.modal-hdr{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.modal-icon{font-size:1.8rem}
+.modal-ename{font-size:1.2rem;font-weight:700;color:var(--cyan)}
+.modal-esub{font-size:.78rem;color:var(--text2);margin-top:2px}
+.modal-time{text-align:center;font-size:2.4rem;font-weight:900;color:var(--cyan);background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:20px;letter-spacing:3px;font-variant-numeric:tabular-nums;border:1px solid var(--border)}
+.modal-body{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
+.modal-footer{display:flex;gap:10px}
+.modal-footer .btn{flex:1}
+
+/* SUMMARY */
+.sum-hero{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;margin-bottom:18px}
+.sum-meta{font-size:.83rem;color:var(--text2);margin-bottom:16px}
+.sum-row{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:10px}
+.sum-tname{font-size:1.05rem;font-weight:600}
+.sum-scores{display:flex;align-items:center;gap:14px}
+.sum-snum{font-size:3.5rem;font-weight:900;line-height:1}
+.sum-colon{font-size:2.5rem;color:var(--text2)}
+.winner-tag{display:inline-block;font-size:.82rem;background:rgba(0,230,118,.15);color:var(--green);border-radius:20px;padding:4px 14px;margin-top:10px}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats-grid .span2{grid-column:1/-1}
+.stats-title{font-size:.82rem;color:var(--text2);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+thead th{background:var(--bg3);color:var(--text2);padding:8px 12px;text-align:right;font-weight:600;font-size:.78rem}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.03)}
+
+.sum-log .log-list{max-height:none}
+
+/* UTILS */
+.hidden{display:none!important}
+.mt16{margin-top:16px}
+.flex-center{display:flex;justify-content:center}
+@media(max-width:620px){
+  .form-grid{grid-template-columns:1fr}
+  .teams-grid{grid-template-columns:1fr}
+  .events-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .stats-grid .span2{grid-column:1}
+  .timer-val{font-size:3.5rem}
+  .tscore{font-size:3rem}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <span style="font-size:1.6rem">🏊</span>
+  <div>
+    <div class="app-title">מזכירות כדורמים</div>
+    <div class="app-sub">ניהול ותיעוד משחקים</div>
+  </div>
+</header>
+
+<div class="steps-bar" id="stepsBar">
+  <div class="step active" id="si1"><div class="step-circle">1</div><div class="step-text">פרטי משחק</div></div>
+  <div class="step-line" id="ln12"></div>
+  <div class="step" id="si2"><div class="step-circle">2</div><div class="step-text">שחקנים</div></div>
+  <div class="step-line" id="ln23"></div>
+  <div class="step" id="si3"><div class="step-circle">3</div><div class="step-text">לוח משחק</div></div>
+  <div class="step-line" id="ln34"></div>
+  <div class="step" id="si4"><div class="step-circle">4</div><div class="step-text">סיכום</div></div>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">📋 פרטי המשחק</div>
+      <div class="form-grid">
+        <div class="form-group"><label>תאריך</label><input type="date" id="gameDate"/></div>
+        <div class="form-group"><label>שעת התחלה</label><input type="time" id="gameTime"/></div>
+        <div class="form-group span2"><label>מיקום / אולם</label><input type="text" id="gameLoc" placeholder="שם המתקן או כתובת"/></div>
+        <div class="form-group"><label>שופט ראשי</label><input type="text" id="ref1" placeholder="שם ומשפחה"/></div>
+        <div class="form-group"><label>שופט שני</label><input type="text" id="ref2" placeholder="שם ומשפחה"/></div>
+        <div class="form-group"><label>מספר תקופות</label>
+          <select id="totPeriods">
+            <option value="1">1 תקופה</option>
+            <option value="2">2 תקופות</option>
+            <option value="4" selected>4 תקופות</option>
+          </select>
+        </div>
+        <div class="form-group"><label>אורך תקופה (דקות)</label>
+          <select id="periodMins">
+            <option value="5">5 דקות</option>
+            <option value="7">7 דקות</option>
+            <option value="8" selected>8 דקות</option>
+            <option value="10">10 דקות</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row"><span></span><button class="btn btn-primary btn-lg" onclick="goStep(2)">המשך — שחקנים ←</button></div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">👥 רשימות שחקנים</div>
+      <div class="teams-grid">
+        <div class="team-section" style="border-top:3px solid #2979ff">
+          <div class="team-header">
+            <div class="team-dot" style="background:#2979ff"></div>
+            <input type="text" id="nameA" value="קבוצה א'" style="font-weight:700;font-size:.95rem"/>
+          </div>
+          <div class="players-list" id="listA"></div>
+          <button class="btn btn-ghost btn-sm" id="addA" onclick="addPlayer(0)">+ הוסף שחקן</button>
+          <div style="font-size:.75rem;color:var(--text2);margin-top:6px" id="cntA">0 / 15</div>
+        </div>
+        <div class="team-section" style="border-top:3px solid #ff1744">
+          <div class="team-header">
+            <div class="team-dot" style="background:#ff1744"></div>
+            <input type="text" id="nameB" value="קבוצה ב'" style="font-weight:700;font-size:.95rem"/>
+          </div>
+          <div class="players-list" id="listB"></div>
+          <button class="btn btn-ghost btn-sm" id="addB" onclick="addPlayer(1)">+ הוסף שחקן</button>
+          <div style="font-size:.75rem;color:var(--text2);margin-top:6px" id="cntB">0 / 15</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goStep(1)">← חזרה</button>
+      <button class="btn btn-primary btn-lg" onclick="goStep(3)">המשך — לוח משחק ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <div class="container">
+    <div class="scoreboard">
+      <div class="period-badge" id="perBadge">תקופה 1 מתוך 4</div>
+      <div class="team-side">
+        <div class="tsname" id="sbA">קבוצה א'</div>
+        <div class="tscore" id="scA" style="color:#2979ff">0</div>
+      </div>
+      <div class="score-sep">:</div>
+      <div class="team-side">
+        <div class="tscore" id="scB" style="color:#ff1744">0</div>
+        <div class="tsname" id="sbB">קבוצה ב'</div>
+      </div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-val" id="timerDisp">8:00</div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn btn-success btn-lg" id="btnStart" onclick="startTimer()">▶ התחל</button>
+      <button class="btn btn-ghost btn-lg" id="btnPause" onclick="pauseTimer()" disabled>⏸ השהה</button>
+      <button class="btn btn-ghost" onclick="resetTimer()">↺ איפוס</button>
+      <button class="btn btn-ghost" id="btnNext" onclick="nextPeriod()">⏭ תקופה הבאה</button>
+    </div>
+
+    <div class="events-grid">
+      <div class="ev-panel" style="border-top:3px solid #2979ff">
+        <div class="ev-panel-title" id="evTitA">קבוצה א' — אירועים</div>
+        <div class="ev-btn-group">
+          <button class="evbtn evbtn-goal" onclick="openEvent(0,'goal')">⚽ גול</button>
+          <button class="evbtn evbtn-excl" onclick="openEvent(0,'excl')">🟥 הרחקה</button>
+          <button class="evbtn evbtn-foul" onclick="openEvent(0,'foul')">⚠️ פאול קשה</button>
+        </div>
+      </div>
+      <div class="ev-panel" style="border-top:3px solid #ff1744">
+        <div class="ev-panel-title" id="evTitB">קבוצה ב' — אירועים</div>
+        <div class="ev-btn-group">
+          <button class="evbtn evbtn-goal" onclick="openEvent(1,'goal')">⚽ גול</button>
+          <button class="evbtn evbtn-excl" onclick="openEvent(1,'excl')">🟥 הרחקה</button>
+          <button class="evbtn evbtn-foul" onclick="openEvent(1,'foul')">⚠️ פאול קשה</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="log-header">
+        <span>יומן אירועים</span>
+        <span id="evCount" style="color:var(--blue-l)">0 אירועים</span>
+      </div>
+      <div class="log-list" id="evLog"><div class="log-empty">טרם נרשמו אירועים</div></div>
+    </div>
+
+    <div class="nav-row mt16">
+      <button class="btn btn-ghost" onclick="goStep(2)">← חזרה</button>
+      <button class="btn btn-danger btn-lg" onclick="endGame()">סיום משחק ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+  <div class="container">
+    <div class="sum-hero" id="sumHero"></div>
+    <div class="card" id="sumStats"></div>
+    <div class="card sum-log">
+      <div class="card-title">📋 יומן אירועים מלא</div>
+      <div class="log-list" id="sumLog"></div>
+    </div>
+    <div class="nav-row mt16">
+      <button class="btn btn-ghost" onclick="goStep(3)">← חזרה למשחק</button>
+      <button class="btn btn-success btn-lg" onclick="dlReport()">⬇ הורדת דוח PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal-overlay hidden" id="modalOv">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-icon" id="mIcon">⚽</span>
+      <div>
+        <div class="modal-ename" id="mName">גול</div>
+        <div class="modal-esub">השעון הופסק — הזינו פרטים</div>
+      </div>
+    </div>
+    <div class="modal-time" id="mTime">8:00</div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>קבוצה</label>
+        <select id="mTeam" onchange="fillPlayerDrop()">
+          <option value="0" id="mTopt0">קבוצה א'</option>
+          <option value="1" id="mTopt1">קבוצה ב'</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>שחקן</label>
+        <select id="mPlayer"><option value="">— בחר שחקן —</option></select>
+      </div>
+      <div class="form-group">
+        <label>הערה (אופציונלי)</label>
+        <input type="text" id="mNote" placeholder="..."/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cancelEv()">ביטול</button>
+      <button class="btn btn-primary" onclick="confirmEv()">✔ אישור</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = {
+  step:1,
+  details:{date:'',time:'',loc:'',ref1:'',ref2:'',periods:4,mins:8},
+  teams:[
+    {name:"קבוצה א'",color:'#2979ff',players:[]},
+    {name:"קבוצה ב'",color:'#ff1744',players:[]}
+  ],
+  scores:[0,0],
+  events:[],
+  period:1,
+  timer:{secs:480,running:false,iv:null},
+  pending:null,
+  wasRunning:false,
+  boardReady:false
+};
+
+// ── NAVIGATION ──────────────────────────────────────
+function goStep(n){
+  if(n===3 && !S.boardReady){ initBoard(); S.boardReady=true; }
+  else if(n===3){ refreshBoardNames(); }
+  if(n===4){ buildSummary(); }
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById('si'+i);
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+  }
+  for(let i=1;i<=3;i++){
+    document.getElementById('ln'+i+(i+1)).classList.toggle('done',i<n);
+  }
+  S.step=n;
+  window.scrollTo(0,0);
+}
+
+// ── STEP 2: PLAYERS ─────────────────────────────────
+function addPlayer(t){
+  const listEl=document.getElementById(t?'listB':'listA');
+  if(listEl.children.length>=15) return;
+  const idx=listEl.children.length;
+  const color=t?'#ff1744':'#2979ff';
+  const row=document.createElement('div');
+  row.className='player-row';
+  row.innerHTML=`
+    <span class="p-idx" style="background:${color}">${idx+1}</span>
+    <input type="text" class="p-num" placeholder="מס'"/>
+    <input type="text" class="p-name" placeholder="שם שחקן"/>
+    <button class="btn-rm" onclick="rmPlayer(${t},this)">✕</button>`;
+  listEl.appendChild(row);
+  updateCnt(t);
+  row.querySelector('.p-num').focus();
+}
+
+function rmPlayer(t,btn){
+  btn.closest('.player-row').remove();
+  const listEl=document.getElementById(t?'listB':'listA');
+  listEl.querySelectorAll('.player-row').forEach((r,i)=>r.querySelector('.p-idx').textContent=i+1);
+  updateCnt(t);
+}
+
+function updateCnt(t){
+  const list=document.getElementById(t?'listB':'listA');
+  const cnt=list.children.length;
+  document.getElementById(t?'cntB':'cntA').textContent=cnt+' / 15';
+  document.getElementById(t?'addB':'addA').disabled=cnt>=15;
+}
+
+function collectTeams(){
+  [0,1].forEach(t=>{
+    const nameEl=document.getElementById(t?'nameB':'nameA');
+    S.teams[t].name=nameEl.value.trim()||(t?"קבוצה ב'":"קבוצה א'");
+    const rows=document.getElementById(t?'listB':'listA').querySelectorAll('.player-row');
+    S.teams[t].players=[];
+    rows.forEach(r=>{
+      const num=r.querySelector('.p-num').value.trim();
+      const name=r.querySelector('.p-name').value.trim();
+      if(num||name) S.teams[t].players.push({num:num||'?',name:name||'ללא שם'});
+    });
+  });
+}
+
+// ── STEP 3: GAME BOARD ──────────────────────────────
+function initBoard(){
+  collectTeams();
+  S.details.date=document.getElementById('gameDate').value;
+  S.details.time=document.getElementById('gameTime').value;
+  S.details.loc=document.getElementById('gameLoc').value;
+  S.details.ref1=document.getElementById('ref1').value;
+  S.details.ref2=document.getElementById('ref2').value;
+  S.details.periods=+document.getElementById('totPeriods').value;
+  S.details.mins=+document.getElementById('periodMins').value;
+  S.timer.secs=S.details.mins*60;
+  S.scores=[0,0];
+  S.events=[];
+  S.period=1;
+  refreshBoardNames();
+  updateScore();
+  updateTimerDisp();
+  updatePerBadge();
+  renderLog();
+}
+
+function refreshBoardNames(){
+  collectTeams();
+  document.getElementById('sbA').textContent=S.teams[0].name;
+  document.getElementById('sbB').textContent=S.teams[1].name;
+  document.getElementById('evTitA').textContent=S.teams[0].name+' — אירועים';
+  document.getElementById('evTitB').textContent=S.teams[1].name+' — אירועים';
+  document.getElementById('mTopt0').textContent=S.teams[0].name;
+  document.getElementById('mTopt1').textContent=S.teams[1].name;
+}
+
+function updateScore(){
+  document.getElementById('scA').textContent=S.scores[0];
+  document.getElementById('scB').textContent=S.scores[1];
+}
+
+function updatePerBadge(){
+  document.getElementById('perBadge').textContent='תקופה '+S.period+' מתוך '+S.details.periods;
+}
+
+// ── TIMER ────────────────────────────────────────────
+function fmt(secs){
+  const m=Math.floor(secs/60), s=secs%60;
+  return m+':'+(s<10?'0':'')+s;
+}
+
+function updateTimerDisp(){
+  const el=document.getElementById('timerDisp');
+  el.textContent=fmt(S.timer.secs);
+  el.className='timer-val';
+  if(S.timer.secs<=30) el.classList.add('danger');
+  else if(S.timer.secs<=60) el.classList.add('warn');
+}
+
+function startTimer(){
+  if(S.timer.running||S.timer.secs<=0) return;
+  S.timer.running=true;
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('btnPause').disabled=false;
+  S.timer.iv=setInterval(()=>{
+    if(S.timer.secs<=0){
+      clearInterval(S.timer.iv);
+      S.timer.running=false;
+      document.getElementById('btnStart').disabled=false;
+      document.getElementById('btnPause').disabled=true;
+      return;
+    }
+    S.timer.secs--;
+    updateTimerDisp();
+  },1000);
+}
+
+function pauseTimer(){
+  if(!S.timer.running) return;
+  clearInterval(S.timer.iv);
+  S.timer.running=false;
+  document.getElementById('btnStart').disabled=false;
+  document.getElementById('btnPause').disabled=true;
+}
+
+function resetTimer(){
+  pauseTimer();
+  S.timer.secs=S.details.mins*60;
+  updateTimerDisp();
+}
+
+function nextPeriod(){
+  if(S.period>=S.details.periods){
+    if(confirm('זוהי התקופה האחרונה. לעבור לסיכום?')) endGame();
+    return;
+  }
+  pauseTimer();
+  S.period++;
+  S.timer.secs=S.details.mins*60;
+  updateTimerDisp();
+  updatePerBadge();
+}
+
+function endGame(){
+  pauseTimer();
+  goStep(4);
+}
+
+// ── EVENTS ───────────────────────────────────────────
+const EV_META={
+  goal:{icon:'⚽',label:'גול',badge:'lb-goal'},
+  excl:{icon:'🟥',label:'הרחקה',badge:'lb-excl'},
+  foul:{icon:'⚠️',label:'פאול קשה',badge:'lb-foul'}
+};
+
+function openEvent(teamIdx,type){
+  S.wasRunning=S.timer.running;
+  pauseTimer();
+  const timeStr=fmt(S.timer.secs);
+  S.pending={teamIdx,type,timeStr,period:S.period};
+
+  const m=EV_META[type];
+  document.getElementById('mIcon').textContent=m.icon;
+  document.getElementById('mName').textContent=m.label;
+  document.getElementById('mTime').textContent=timeStr;
+  document.getElementById('mTeam').value=teamIdx;
+  document.getElementById('mNote').value='';
+  fillPlayerDrop();
+  document.getElementById('modalOv').classList.remove('hidden');
+}
+
+function fillPlayerDrop(){
+  const t=+document.getElementById('mTeam').value;
+  const sel=document.getElementById('mPlayer');
+  sel.innerHTML='<option value="">— בחר שחקן —</option>';
+  S.teams[t].players.forEach((p,i)=>{
+    const o=document.createElement('option');
+    o.value=i;
+    o.textContent='#'+p.num+' — '+p.name;
+    sel.appendChild(o);
+  });
+  if(!S.teams[t].players.length){
+    const o=document.createElement('option');
+    o.value='anon';o.textContent='שחקן לא מזוהה';
+    sel.appendChild(o);
+  }
+}
+
+function cancelEv(){
+  document.getElementById('modalOv').classList.add('hidden');
+  S.pending=null;
+  if(S.wasRunning) startTimer();
+}
+
+function confirmEv(){
+  const{teamIdx,type,timeStr,period}=S.pending;
+  const selT=+document.getElementById('mTeam').value;
+  const pVal=document.getElementById('mPlayer').value;
+  const note=document.getElementById('mNote').value.trim();
+  const pIdx=(pVal===''||pVal==='anon')?null:+pVal;
+  const player=pIdx!==null?S.teams[selT].players[pIdx]:null;
+
+  S.events.push({id:Date.now(),type,teamIdx:selT,pIdx,player,timeStr,period,note});
+  if(type==='goal') S.scores[selT]++;
+
+  document.getElementById('modalOv').classList.add('hidden');
+  S.pending=null;
+  updateScore();
+  renderLog();
+  if(S.wasRunning) startTimer();
+}
+
+// ── LOG ──────────────────────────────────────────────
+function makeLogItem(ev){
+  const m=EV_META[ev.type];
+  const div=document.createElement('div');
+  div.className='log-item';
+  let desc=S.teams[ev.teamIdx].name;
+  if(ev.player) desc+=' — #'+ev.player.num+' '+ev.player.name;
+  if(ev.note) desc+=' ('+ev.note+')';
+  div.innerHTML=`<span class="log-time">${ev.timeStr}</span>
+    <span class="log-per">ת'${ev.period}</span>
+    <span class="log-badge ${m.badge}">${m.icon} ${m.label}</span>
+    <span class="log-desc">${desc}</span>`;
+  return div;
+}
+
+function renderLog(){
+  const el=document.getElementById('evLog');
+  document.getElementById('evCount').textContent=S.events.length+' אירועים';
+  if(!S.events.length){el.innerHTML='<div class="log-empty">טרם נרשמו אירועים</div>';return;}
+  el.innerHTML='';
+  [...S.events].reverse().forEach(ev=>el.appendChild(makeLogItem(ev)));
+}
+
+// ── SUMMARY ──────────────────────────────────────────
+function fmtDate(d){
+  if(!d) return '—';
+  const p=d.split('-');
+  return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d;
+}
+
+function buildSummary(){
+  const[sA,sB]=S.scores;
+  const winner=sA>sB?S.teams[0].name:sB>sA?S.teams[1].name:null;
+
+  // Hero
+  document.getElementById('sumHero').innerHTML=`
+    <div class="sum-meta">📅 ${fmtDate(S.details.date)} &nbsp;|&nbsp; ⏰ ${S.details.time||'—'} &nbsp;|&nbsp; 📍 ${S.details.loc||'—'}</div>
+    <div class="sum-row">
+      <div class="sum-tname" style="color:#2979ff">${S.teams[0].name}</div>
+      <div class="sum-scores">
+        <div class="sum-snum" style="color:#2979ff">${sA}</div>
+        <div class="sum-colon">:</div>
+        <div class="sum-snum" style="color:#ff1744">${sB}</div>
+      </div>
+      <div class="sum-tname" style="color:#ff1744">${S.teams[1].name}</div>
+    </div>
+    <div class="winner-tag">${winner?'🏆 מנצחת: '+winner:'🤝 תיקו'}</div>
+    ${(S.details.ref1||S.details.ref2)?`<div style="margin-top:10px;font-size:.8rem;color:var(--text2)">👮 שופטים: ${[S.details.ref1,S.details.ref2].filter(Boolean).join(' | ')}</div>`:''}`;
+
+  // Stats
+  const goals=S.events.filter(e=>e.type==='goal');
+  const excls=S.events.filter(e=>e.type==='excl');
+  const fouls=S.events.filter(e=>e.type==='foul');
+
+  function tbl(evs,none){
+    if(!evs.length) return `<p style="color:var(--text2);font-size:.83rem;padding:6px 0">${none}</p>`;
+    return `<table><thead><tr><th>זמן</th><th>ת'</th><th>קבוצה</th><th>שחקן</th><th>הערה</th></tr></thead><tbody>
+      ${evs.map(e=>`<tr>
+        <td>${e.timeStr}</td><td>${e.period}</td>
+        <td style="color:${e.teamIdx?'#ff4757':'#5393ff'}">${S.teams[e.teamIdx].name}</td>
+        <td>${e.player?'#'+e.player.num+' '+e.player.name:'—'}</td>
+        <td style="color:var(--text2)">${e.note||''}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  document.getElementById('sumStats').innerHTML=`<div class="card-title">📊 סטטיסטיקות</div>
+    <div class="stats-grid">
+      <div><div class="stats-title">⚽ גולים (${goals.length})</div>${tbl(goals,'אין גולים')}</div>
+      <div><div class="stats-title">🟥 הרחקות (${excls.length})</div>${tbl(excls,'אין הרחקות')}</div>
+      <div class="span2"><div class="stats-title">⚠️ פאולים קשים (${fouls.length})</div>${tbl(fouls,'אין פאולים קשים')}</div>
+    </div>`;
+
+  const sl=document.getElementById('sumLog');
+  if(!S.events.length){sl.innerHTML='<div class="log-empty">אין אירועים</div>';return;}
+  sl.innerHTML='';
+  S.events.forEach(ev=>sl.appendChild(makeLogItem(ev)));
+}
+
+// ── DOWNLOAD REPORT ──────────────────────────────────
+function dlReport(){
+  const[sA,sB]=S.scores;
+  const winner=sA>sB?S.teams[0].name:sB>sA?S.teams[1].name:'תיקו';
+
+  function pTable(t){
+    if(!S.teams[t].players.length) return '<p style="color:#666">אין שחקנים רשומים</p>';
+    return `<table><thead><tr><th>מס'</th><th>שם</th><th>גולים</th><th>הרחקות</th><th>פאולים</th></tr></thead><tbody>
+      ${S.teams[t].players.map((p,i)=>{
+        const g=S.events.filter(e=>e.teamIdx===t&&e.type==='goal'&&e.pIdx===i).length;
+        const x=S.events.filter(e=>e.teamIdx===t&&e.type==='excl'&&e.pIdx===i).length;
+        const f=S.events.filter(e=>e.teamIdx===t&&e.type==='foul'&&e.pIdx===i).length;
+        return`<tr><td>#${p.num}</td><td>${p.name}</td><td>${g||''}</td><td>${x||''}</td><td>${f||''}</td></tr>`;
+      }).join('')}
+    </tbody></table>`;
+  }
+
+  const labels={goal:'גול',excl:'הרחקה',foul:'פאול קשה'};
+  const icons={goal:'⚽',excl:'🟥',foul:'⚠️'};
+  const evRows=S.events.map((e,i)=>`<tr>
+    <td>${i+1}</td><td>${e.timeStr}</td><td>${e.period}</td>
+    <td>${icons[e.type]} ${labels[e.type]}</td>
+    <td>${S.teams[e.teamIdx].name}</td>
+    <td>${e.player?'#'+e.player.num+' '+e.player.name:'—'}</td>
+    <td>${e.note||''}</td>
+  </tr>`).join('');
+
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
+<title>דוח משחק כדורמים</title>
+<style>
+body{font-family:Arial,sans-serif;direction:rtl;color:#222;padding:30px;font-size:14px}
+h1{color:#0b4fa0;font-size:1.5rem;margin-bottom:6px}
+h2{color:#0b4fa0;font-size:1.05rem;margin:22px 0 8px;border-bottom:2px solid #0b4fa0;padding-bottom:4px}
+.meta{color:#555;font-size:.88rem;margin-bottom:20px}
+.score-box{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0;padding:16px;background:#f0f6ff;border-radius:10px}
+.ts{text-align:center}.tsn{font-size:.9rem;color:#555}.tsv{font-size:3.2rem;font-weight:900;color:#0b4fa0;line-height:1}
+.col{font-size:2rem;color:#aaa}
+.winner{text-align:center;color:#1a7a30;font-weight:700;margin-bottom:18px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}
+th{background:#0b4fa0;color:#fff;padding:7px 10px;text-align:right;font-size:.82rem}
+td{padding:6px 10px;border-bottom:1px solid #ddd;font-size:.86rem}
+tr:last-child td{border-bottom:none}tr:nth-child(even) td{background:#f8f9fa}
+.foot{margin-top:28px;text-align:center;color:#999;font-size:.78rem;border-top:1px solid #ddd;padding-top:10px}
+@media print{@page{margin:15mm}}
+</style></head><body>
+<h1>🏊 דוח משחק כדורמים</h1>
+<div class="meta">📅 ${fmtDate(S.details.date)} &nbsp;|&nbsp; ⏰ ${S.details.time||'—'} &nbsp;|&nbsp; 📍 ${S.details.loc||'—'} &nbsp;|&nbsp; 👮 ${[S.details.ref1,S.details.ref2].filter(Boolean).join(', ')||'—'}</div>
+<div class="score-box">
+  <div class="ts"><div class="tsn">${S.teams[0].name}</div><div class="tsv">${sA}</div></div>
+  <div class="col">:</div>
+  <div class="ts"><div class="tsv">${sB}</div><div class="tsn">${S.teams[1].name}</div></div>
+</div>
+<div class="winner">🏆 ${sA===sB?'תיקו':'מנצחת: '+winner}</div>
+<h2>👥 שחקנים וסטטיסטיקות</h2>
+<div class="tgrid">
+  <div><h3 style="margin-bottom:8px;color:#0b4fa0">${S.teams[0].name}</h3>${pTable(0)}</div>
+  <div><h3 style="margin-bottom:8px;color:#d32f2f">${S.teams[1].name}</h3>${pTable(1)}</div>
+</div>
+<h2>📋 יומן אירועים (${S.events.length} אירועים)</h2>
+${S.events.length?`<table><thead><tr><th>#</th><th>זמן</th><th>ת'</th><th>אירוע</th><th>קבוצה</th><th>שחקן</th><th>הערה</th></tr></thead><tbody>${evRows}</tbody></table>`:'<p>אין אירועים</p>'}
+<div class="foot">הופק ע"י מערכת מזכירות כדורמים</div>
+<script>setTimeout(()=>window.print(),400);<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+// ── INIT ─────────────────────────────────────────────
+(function init(){
+  document.getElementById('gameDate').value=new Date().toISOString().split('T')[0];
+})();
+</script>
+</body>
+</html>
